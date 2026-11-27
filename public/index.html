@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Progressive Model Streaming</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="page-head">
+    <h1>Progressive model streaming</h1>
+    <nav class="tabs" aria-label="Demos">
+      <a href="#bitplanes" data-view="bitplanes">Progressive bitplanes</a>
+      <a href="#diffusion" data-view="diffusion">Diffusion LLM</a>
+    </nav>
+  </header>
+
+  <div id="view-bitplanes" class="view">
+  <form id="controls" class="controls" autocomplete="off">
+    <fieldset class="formats">
+      <legend class="visually-hidden">Model format</legend>
+      <label class="choice"><input type="radio" name="format" value="whole" checked>
+        <b>8-bit baseline</b></label>
+      <label class="choice"><input type="radio" name="format" value="bitplanes">
+        <b>Progressive bitplanes</b></label>
+    </fieldset>
+    <div class="buttons">
+      <button type="submit" class="primary">Stream model</button>
+    </div>
+  </form>
+
+  <div id="errors" class="errors" hidden></div>
+
+  <main class="grid">
+    <section class="card draw">
+      <h2>Draw a digit</h2>
+      <canvas id="pad" width="280" height="280" aria-label="Drawing pad"></canvas>
+      <div class="row">
+        <canvas id="preview" width="28" height="28" aria-label="What the model sees"></canvas>
+        <button type="button" id="clearPad">Clear</button>
+      </div>
+      <div id="preds" class="preds" aria-live="polite"></div>
+    </section>
+
+    <section class="card chart-card">
+      <h2>Confidence vs. bytes received</h2>
+      <div id="legend" class="legend"></div>
+      <div class="chart-wrap">
+        <svg id="chart" role="img" aria-label="Model confidence in its guess versus kilobytes received"></svg>
+        <div id="tip" class="tip" hidden></div>
+      </div>
+      <table id="runs" class="runs">
+        <thead><tr><th>Format</th><th>First result</th><th>Full model</th><th>Final guess</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="card arrive">
+      <div class="card-head">
+        <h2>What's arriving</h2>
+        <span id="status" class="muted small">idle</span>
+      </div>
+      <div class="mosaics">
+        <figure>
+          <canvas id="planeMosaic" width="463" height="231"></canvas>
+          <figcaption>Bitplane just received <span id="planeLabel" class="muted"></span></figcaption>
+        </figure>
+        <figure>
+          <canvas id="reconMosaic" width="463" height="231"></canvas>
+          <figcaption>Reconstructed weights so far <span id="reconLabel" class="muted"></span></figcaption>
+        </figure>
+      </div>
+      <ol id="log" class="log"></ol>
+    </section>
+  </main>
+  </div>
+
+  <div id="view-diffusion" class="view" hidden>
+    <div id="llmErrors" class="errors" hidden></div>
+    <div class="llm">
+      <section id="llmSetup" class="card setup" hidden>
+        <p>The model isn't installed yet. Run this once (needs Python; downloads ≈4 GB), then refresh:</p>
+        <pre>python3 -m venv .venv &amp;&amp; .venv/bin/pip install torch transformers onnx onnxruntime onnx_ir
+.venv/bin/python scripts/setup_llm.py</pre>
+      </section>
+
+      <section class="card llm-chat">
+        <h2>Chat</h2>
+        <div id="llmProgress" class="progress" hidden><div class="bar"><span></span></div></div>
+        <div id="llmThread" class="thread"></div>
+        <div id="llmSuggestions" class="suggestions"></div>
+        <form id="llmForm" class="composer" autocomplete="off">
+          <textarea id="llmInput" rows="2" aria-label="Message" disabled></textarea>
+          <button type="submit" id="llmSend" class="primary icon" aria-label="Send" disabled></button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+  <script type="module" src="tabs.js"></script>
+</body>
+</html>

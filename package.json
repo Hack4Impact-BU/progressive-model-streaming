@@ -1,0 +1,12 @@
+{
+  "name": "h4i-ml-streaming",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hack4Impact workshop: progressive (bitplane) streaming of a neural network to the browser, plus a diffusion LLM demo",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run.js && node tests/diffusion.js"
+  }
+}

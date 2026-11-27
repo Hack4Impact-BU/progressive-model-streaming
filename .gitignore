@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+__pycache__/
+.venv/
+
+# made by scripts/setup_llm.py (large; regenerate instead of committing)
+model/llm/
+public/vendor/
