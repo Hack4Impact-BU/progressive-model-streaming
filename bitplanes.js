@@ -21,5 +21,8 @@
 //         i >> 3 is floor(i / 8),  i & 7 is i % 8
 
 export function packPlane(q, k) {
-  // TODO
+  const out = new Uint8Array(Math.ceil(q.length / 8));
+  for (let i = 0; i < q.length; i++)
+    if ((q[i] >> (7 - k)) & 1) out[i >> 3] |= 1 << (i & 7);
+  return out;
 }

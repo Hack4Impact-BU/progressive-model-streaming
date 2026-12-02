@@ -48,7 +48,13 @@ export async function streamModel(url, onFrame, signal, onBytes) {
 //         buf.subarray(start, end) makes a view without copying
 //         loop while there are at least 7 bytes; stop if the payload isn't all here yet
 export function parseFrames(buf, onFrame) {
-  // TODO
+  while (buf.length >= 7) {
+    const len = new DataView(buf.buffer, buf.byteOffset, buf.byteLength).getUint32(0, true);
+    if (buf.length < 7 + len) break;
+    onFrame(buf[4], buf[5], buf[6], buf.subarray(7, 7 + len));
+    buf = buf.subarray(7 + len);
+  }
+  return buf;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -62,7 +68,8 @@ export function parseFrames(buf, onFrame) {
 // Sets bit (7 - k) of qAcc[i] wherever weight i's bit in this plane is 1.
 // Modifies qAcc in place; no return value.
 export function applyPlane(qAcc, packed, k) {
-  // TODO
+  for (let i = 0; i < qAcc.length; i++)
+    if ((packed[i >> 3] >> (i & 7)) & 1) qAcc[i] |= 1 << (7 - k);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -86,5 +93,10 @@ export function applyPlane(qAcc, packed, k) {
 //
 // Once all 8 planes are here, fill is 0.
 export function dequantize({ qAcc, lo, scale, rows, cols }, knownMask) {
-  // TODO
+  const fill = ((~knownMask) & 0xff) / 2;
+  const W = new Float32Array(rows * cols);
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      W[r * cols + c] = lo[r] + scale[r] * (qAcc[r * cols + c] + fill);
+  return W;
 }
